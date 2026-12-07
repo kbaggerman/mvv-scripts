@@ -2,6 +2,10 @@
 
 Dates are the lab runs from the blog posts.
 
+## Unreleased
+
+- `PCv4_Create-VM.ps1`: the two help examples now call the script by its file name, `PCv4_Create-VM.ps1`, instead of `NTNX-Create-VM-v4.ps1`. Help text only; no code changed.
+
 ## 2026.12 (first release in this repo)
 
 First time these scripts are on GitHub. Until now they were only in the blog posts.
@@ -41,5 +45,4 @@ These two changes are in the repo copies only. The blog posts still carry the ve
 
 ### Known issues
 
-- `PCv4_Create-VM.ps1`: the help examples still call the script `NTNX-Create-VM-v4.ps1`. The script works under either name.
 - `PCv4_Documentation.ps1` contains non-ASCII characters. It's saved as UTF-8 with a BOM so Windows PowerShell 5.1 reads it correctly. Keep that encoding when you edit it.

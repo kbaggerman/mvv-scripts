@@ -59,11 +59,11 @@
     Leave the VM powered off. By default the VM is powered on after create succeeds.
 .EXAMPLE
     $secure = Read-Host -AsSecureString
-    .\NTNX-Create-VM-v4.ps1 -PrismCentral pc.corp.local -UserName svc-vm -Password $secure `
+    .\PCv4_Create-VM.ps1 -PrismCentral pc.corp.local -UserName svc-vm -Password $secure `
         -Name app01 -MemoryGB 4 -NumSockets 2 -ClusterName PROD-AHV `
         -SubnetName VLAN68 -DiskSizeGB 40
 .EXAMPLE
-    .\NTNX-Create-VM-v4.ps1 -PrismCentral pc.corp.local -UserName svc-vm -Password $secure `
+    .\PCv4_Create-VM.ps1 -PrismCentral pc.corp.local -UserName svc-vm -Password $secure `
         -Name app02 -MemoryGB 4 -ClusterName PROD-AHV -SubnetName VLAN68 `
         -ImageName ubuntu-22.04-server-cloudimg-amd64.img -IsoName Nutanix-VirtIO-1.2.4.iso
 .NOTES
