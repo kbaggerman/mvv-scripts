@@ -6,6 +6,19 @@ Dates are the lab runs from the blog posts.
 
 - `PCv4_Create-VM.ps1`: the two help examples now call the script by its file name, `PCv4_Create-VM.ps1`, instead of `NTNX-Create-VM-v4.ps1`. Help text only; no code changed.
 
+### Added (lab runs 7 Dec 2026)
+
+- `citrix/PCv4_PvsOnAhv.ps1`: replaces the 2015 and 2019 PVS on AHV scripts. Names clones from a prefix such as `pvs-###`, reads each clone's MAC and passes it to `New-PvsDevice`. Cloning and MAC read tested; the Citrix Provisioning snap-in wasn't available, so registration was printed, not run.
+- `citrix/PCv4_ProtectDesktops.ps1`: replaces `XD_PD_v1.ps1` (2017). A category plus a local protection policy instead of a Protection Domain. Name path tested; with `-CatalogName` and no broker snap-in it stops before Prism, which was tested. The catalog lookup itself wasn't run.
+- `citrix/Get-vCenterCertificate_2026.ps1`: replaces `XD_GetSSLCert_v1.0.ps1` (2015). LocalMachine store by default; connects by name when it resolves. No vCenter in the lab: tested against Prism Central's certificate, imported into CurrentUser and removed.
+- `nutanix/GetPrismCertificate_2026.ps1`: replaces `NTNX-PRISM-GetSSLCert.ps1` (2015). Not a v4 API script. Imported into CurrentUser and removed; the hosts edit ran as `-WhatIf`.
+- `windows/SysprepGuest_2026.ps1`: replaces `RunSysPrep.ps1` (2015). Computer name, owner and domain join in the unattend file; `/reboot` by default. The unattend file was written and checked; sysprep wasn't started.
+- `windows/New-PrintersFromCsv_2026.ps1`: replaces the 2013 export and the RES Automation Manager tasks. Export, create from the exported file, and one printer created and removed were tested.
+
+### Changed
+
+- `windows/Get-InstalledWindowsUpdates_2026.ps1`: `-Append` adds rows to an existing CSV, like the 2011 line did, and `-ComputerName` queries another computer. Two appends tested 7 Dec 2026.
+
 ## 2026.12 (first release in this repo)
 
 First time these scripts are on GitHub. Until now they were only in the blog posts.

@@ -22,6 +22,7 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | [PCv4_VM-Inventory.ps1](nutanix/PCv4_VM-Inventory.ps1) | Exports VMs, hosts and containers to CSV and HTML, with CPU ready | Caveat: AHV VMs only, fewer columns than 2019 | [VM reporting script](https://blog.myvirtualvision.com/2019/07/03/vm-reporting-script-for-with-powershell/) |
 | [PCv4_VM-Check.ps1](nutanix/PCv4_VM-Check.ps1) | Runs per-VM checks to CSV; `-GuestCheck` reads the power scheme | Current, Dec 2026 | [Checking power settings on VMs](https://blog.myvirtualvision.com/2019/09/11/checking-power-settings-on-vms-using-powershell/) |
 | [PCv4_Documentation.ps1](nutanix/PCv4_Documentation.ps1) | Writes a Word or PDF report of Prism Central with seven diagrams, plus JSON and mail | Caveat: recovery plans fall back to the legacy API | [Nutanix Documentation Script v5.0](https://blog.myvirtualvision.com/2026/05/15/nutanix-documentation-script-v5-0-visual-reports-brand-templates-seven-diagrams/) |
+| [GetPrismCertificate_2026.ps1](nutanix/GetPrismCertificate_2026.ps1) | Reads the certificate Prism presents and can trust it on this computer; adds a hosts line only when the name doesn't resolve | Current, Dec 2026 | [Prism SSL certificate](https://blog.myvirtualvision.com/2015/07/29/nutanix-prism-ssl-certificate-posh-script/) |
 
 ### Citrix on Nutanix
 
@@ -29,14 +30,19 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | --- | --- | --- | --- |
 | [PCv4_DesktopUtilization.ps1](citrix/PCv4_DesktopUtilization.ps1) | Warns users of idle assigned desktops, then reclaims them one step per run; AHV idle report | Caveat: the Citrix part needs Windows PowerShell 5.1 | [Making sure your Citrix desktops are utilized v2](https://blog.myvirtualvision.com/2017/09/06/making-sure-your-citrix-desktops-are-utilized-with-powershell/) |
 | [PCv4_AddPersistentDisk.ps1](citrix/PCv4_AddPersistentDisk.ps1) | Adds a persistent disk to Citrix MCS VMs; `-InitializeGuest` prepares it inside Windows | Current, Dec 2026 | [Adding a persistent disk v2](https://blog.myvirtualvision.com/2019/11/19/nutanix-ahv-and-citrix-mcs-adding-a-persistent-disk-via-powershell-v2/) |
+| [PCv4_PvsOnAhv.ps1](citrix/PCv4_PvsOnAhv.ps1) | Clones AHV VMs from a template by name or prefix and registers each one in Citrix Provisioning with its MAC | Caveat: the Citrix Provisioning step hasn't run in my lab | [Automating Citrix PVS on AHV v2](https://blog.myvirtualvision.com/2019/03/05/automating-citrix-pvs-on-nutanix-ahv-with-posh-v2/) |
+| [PCv4_ProtectDesktops.ps1](citrix/PCv4_ProtectDesktops.ps1) | Tags VMs, by name or from a Citrix catalog, with a category and attaches a local protection policy | Caveat: the Citrix catalog path hasn't run in my lab | [Protecting your Citrix desktops](https://blog.myvirtualvision.com/2017/08/04/protecting-desktops-using-powershell/) |
+| [Get-vCenterCertificate_2026.ps1](citrix/Get-vCenterCertificate_2026.ps1) | Trusts the vCenter certificate on a Citrix Delivery Controller, by name when it resolves | Caveat: tested against Prism Central, not a vCenter | [vCenter SSL certificate and XenDesktop](https://blog.myvirtualvision.com/2015/02/17/vcenter-ssl-certificate-and-xendesktop-posh-script/) |
 
 ### Windows
 
 | Script | What it does | Status | Blog post |
 | --- | --- | --- | --- |
 | [Change-CdromDriveLetter_2026.ps1](windows/Change-CdromDriveLetter_2026.ps1) | Moves the CD-ROM drive to a letter you choose | Current, Dec 2026 | [Change CD-ROM drive letter](https://blog.myvirtualvision.com/2011/02/05/change-cdrom-drive-letter-with-powershell/) |
-| [Get-InstalledWindowsUpdates_2026.ps1](windows/Get-InstalledWindowsUpdates_2026.ps1) | Lists installed updates with date and installer, optional CSV | Current, Dec 2026 | [List installed Windows updates](https://blog.myvirtualvision.com/2011/09/08/script-create-a-list-of-windows-updates-installed/) |
+| [Get-InstalledWindowsUpdates_2026.ps1](windows/Get-InstalledWindowsUpdates_2026.ps1) | Lists installed updates with date and installer, optional CSV; `-Append` collects several computers in one file | Current, Dec 2026 | [List installed Windows updates](https://blog.myvirtualvision.com/2011/09/08/script-create-a-list-of-windows-updates-installed/) |
 | [Add-MDTComputer_2026.ps1](windows/Add-MDTComputer_2026.ps1) | Collects this computer's identity and can register it in an MDT database | Current, Dec 2026 | [Add computers to the MDT database](https://blog.myvirtualvision.com/2011/02/12/add-a-machine-to-mdt-database-with-res-automation-manager-and-powershell/) |
+| [SysprepGuest_2026.ps1](windows/SysprepGuest_2026.ps1) | Writes an unattend file (name, owner, domain join) and runs sysprep, rebooting by default | Caveat: only the unattend file was tested; sysprep itself wasn't started | [Mass sysprep your Windows VMs](https://blog.myvirtualvision.com/2015/10/15/mass-sysprep-your-windows-vms-for-nutanix-ahv/) |
+| [New-PrintersFromCsv_2026.ps1](windows/New-PrintersFromCsv_2026.ps1) | Exports printers from a print server to CSV and creates them on another, skipping ones that exist | Current, Dec 2026 | [Create printers from CSV](https://blog.myvirtualvision.com/2013/01/03/using-res-automation-manager-to-create-printers-from-csv/) |
 
 ## Requirements
 
@@ -49,6 +55,10 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | PCv4_DesktopUtilization.ps1 | 5.1 for the Citrix part | Citrix PowerShell snap-in, ActiveDirectory module, Microsoft.Graph.Authentication and Microsoft.Graph.Users.Actions for mail |
 | PCv4_AddPersistentDisk.ps1 | 5.1 or 7 | Run `-InitializeGuest` inside the Windows VM |
 | Add-MDTComputer_2026.ps1 | 5.1 or 7 | The MDTDB.psm1 module and SQL access, only to register |
+| PCv4_PvsOnAhv.ps1 | 5.1 for the Citrix part | Citrix Provisioning PowerShell snap-in to register the clones |
+| PCv4_ProtectDesktops.ps1 | 5.1 for `-CatalogName` | Citrix broker snap-in, only with `-CatalogName` |
+| GetPrismCertificate_2026.ps1, Get-vCenterCertificate_2026.ps1 | 5.1 or 7 | An elevated session for the default LocalMachine store or a hosts-file edit. They don't use the v4 API |
+| SysprepGuest_2026.ps1, New-PrintersFromCsv_2026.ps1 | 5.1 or 7 | Run elevated. The printer script needs the PrintManagement module |
 | Other Windows scripts | 5.1 or 7 | Nothing else |
 
 ## How to run
