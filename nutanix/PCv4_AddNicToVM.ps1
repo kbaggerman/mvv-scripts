@@ -14,6 +14,11 @@
     self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     .\PCv4_AddNicToVM.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'app*' -SubnetName VLAN68
+.EXAMPLE
+    .\PCv4_AddNicToVM.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'app*' -SubnetName VLAN68 -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 .NOTES
     Author : Kees Baggerman
     Date   : 2 December 2026

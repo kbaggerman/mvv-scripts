@@ -69,6 +69,13 @@
     .\PCv4_Create-VM.ps1 -PrismCentral pc.corp.local -UserName svc-vm -Password $secure `
         -Name app02 -MemoryGB 4 -ClusterName PROD-AHV -SubnetName VLAN68 `
         -ImageName ubuntu-22.04-server-cloudimg-amd64.img -IsoName Nutanix-VirtIO-1.2.4.iso
+.EXAMPLE
+    .\PCv4_Create-VM.ps1 -PrismCentral pc.corp.local -UserName svc-vm -Password $secure `
+        -Name app01 -MemoryGB 4 -NumSockets 2 -ClusterName PROD-AHV `
+        -SubnetName VLAN68 -DiskSizeGB 40 -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 .NOTES
     Mutating calls send a new NTNX-Request-Id and retry 429/5xx with that same id.
     Power-on sends the VM ETag in If-Match.

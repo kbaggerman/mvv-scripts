@@ -14,6 +14,11 @@
     .\PCv4_VM-Check.ps1 -PrismCentral pc -UserName svc -Password $secure -GuestComputer $env:COMPUTERNAME
 .EXAMPLE
     .\PCv4_VM-Check.ps1 -PrismCentral pc -UserName svc -Password $secure -Name 'Win10*' -GuestCheck -PowerOn -WhatIf
+.EXAMPLE
+    .\PCv4_VM-Check.ps1 -PrismCentral pc -UserName svc -Password $secure -GuestComputer $env:COMPUTERNAME -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 .NOTES
     Author : Kees Baggerman
     Date   : 2 December 2026

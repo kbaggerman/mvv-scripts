@@ -20,6 +20,11 @@
     .\PCv4_AddPersistentDisk.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'mcs*' -DiskSizeGB 12 -ContainerName SelfServiceContainer -ClusterName NTNXKBG8-A
 .EXAMPLE
     .\PCv4_AddPersistentDisk.ps1 -InitializeGuest -VolumeLabel Logs -WhatIf
+.EXAMPLE
+    .\PCv4_AddPersistentDisk.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'mcs*' -DiskSizeGB 12 -ContainerName SelfServiceContainer -ClusterName NTNXKBG8-A -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 #>
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium', DefaultParameterSetName = 'Hypervisor')]
 param(

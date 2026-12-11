@@ -71,6 +71,12 @@ $secure = Read-Host -AsSecureString 'Prism Central password'
 .\PCv4_AddNicToVM.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'app*' -SubnetName VLAN68 -WhatIf
 ```
 
+In a lab where Prism Central has a self-signed certificate, add `-SkipCertificateCheck`. The script then accepts any certificate and prints a warning:
+
+```powershell
+.\PCv4_AddNicToVM.ps1 -PrismCentral pc.lab.local -UserName svc -Password $secure -Name 'app*' -SubnetName VLAN68 -WhatIf -SkipCertificateCheck
+```
+
 Every script has comment-based help, so `Get-Help .\<script>.ps1 -Full` shows all parameters and examples.
 
 A few things the Nutanix scripts have in common:

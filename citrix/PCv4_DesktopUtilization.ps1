@@ -32,6 +32,11 @@
         -CertificateThumbprint $thumb -IdleDays 30 -GraceDays 3 -RemoveMachines -Confirm:$false
 .EXAMPLE
     .\PCv4_DesktopUtilization.ps1 -PrismCentral pc -UserName svc -Password $secure -IdleDays 30
+.EXAMPLE
+    .\PCv4_DesktopUtilization.ps1 -PrismCentral pc -UserName svc -Password $secure -IdleDays 30 -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 .NOTES
     Author : Kees Baggerman
     Date   : 2 December 2026
