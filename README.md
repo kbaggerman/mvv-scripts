@@ -43,7 +43,6 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | [Add-MDTComputer_2026.ps1](windows/Add-MDTComputer_2026.ps1) | Collects this computer's identity and can register it in an MDT database | Current, Dec 2026 | [Add computers to the MDT database](https://blog.myvirtualvision.com/2011/02/12/add-a-machine-to-mdt-database-with-res-automation-manager-and-powershell/) |
 | [SysprepGuest_2026.ps1](windows/SysprepGuest_2026.ps1) | Writes an unattend file (name, owner, domain join) and runs sysprep, rebooting by default | Caveat: only the unattend file was tested; sysprep itself wasn't started | [Mass sysprep your Windows VMs](https://blog.myvirtualvision.com/2015/10/15/mass-sysprep-your-windows-vms-for-nutanix-ahv/) |
 | [New-PrintersFromCsv_2026.ps1](windows/New-PrintersFromCsv_2026.ps1) | Exports printers from a print server to CSV and creates them on another, skipping ones that exist | Current, Dec 2026 | [Create printers from CSV](https://blog.myvirtualvision.com/2013/01/03/using-res-automation-manager-to-create-printers-from-csv/) |
-| [Measure-LogonStorm.ps1](windows/Measure-LogonStorm.ps1) | Samples the SMB client counters on your session hosts, then reports steady-state and peak IOPS at the profile share, the peak-to-steady ratio, I/O size and latency | Caveat: the analysis was tested on sample data; collection hasn't run on Windows yet | [The logon storm: what your FSLogix storage is actually sized for](https://blog.myvirtualvision.com/2026/11/25/fslogix-logon-storm-profile-storage-sizing/) |
 
 ## Requirements
 
@@ -60,7 +59,6 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | PCv4_ProtectDesktops.ps1 | 5.1 for `-CatalogName` | Citrix broker snap-in, only with `-CatalogName` |
 | GetPrismCertificate_2026.ps1, Get-vCenterCertificate_2026.ps1 | 5.1 or 7 | An elevated session for the default LocalMachine store or a hosts-file edit. They don't use the v4 API |
 | SysprepGuest_2026.ps1, New-PrintersFromCsv_2026.ps1 | 5.1 or 7 | Run elevated. The printer script needs the PrintManagement module |
-| Measure-LogonStorm.ps1 | 5.1 or 7 on Windows to collect; `-Analyze` also runs on PowerShell 7 on macOS or Linux | WinRM to the session hosts when you sample them from another computer |
 | Other Windows scripts | 5.1 or 7 | Nothing else |
 
 ## How to run
