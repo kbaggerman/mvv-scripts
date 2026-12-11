@@ -120,6 +120,12 @@
     .\PCv4_Documentation.ps1 -PrismCentralIP 10.0.0.1 -Credential $cred `
         -PDF -CompanyName "Acme Corp" -ExportJson
 
+.EXAMPLE
+    .\PCv4_Documentation.ps1 -PrismCentralIP 10.0.0.1 -Credential $cred -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
+
 .OUTPUTS
     [PSCustomObject] Normalised inventory object written to the pipeline.
     Word / PDF document written to disk.

@@ -27,6 +27,11 @@
     self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     .\PCv4_PvsOnAhv.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -SourceName gold -NamePrefix 'pvs-###' -StartIndex 1 -Count 2 -ClusterName AHV-01 -PvsServer pvs.corp.local -PvsSite Site -PvsCollection Collection
+.EXAMPLE
+    .\PCv4_PvsOnAhv.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -SourceName gold -NamePrefix 'pvs-###' -StartIndex 1 -Count 2 -ClusterName AHV-01 -PvsServer pvs.corp.local -PvsSite Site -PvsCollection Collection -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 #>
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium', DefaultParameterSetName = 'Names')]
 param(

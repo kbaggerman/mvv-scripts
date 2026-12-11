@@ -28,6 +28,11 @@
     self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     .\PCv4_ProtectDesktops.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'desktop*' -ClusterName AHV-01 -PolicyName LocalDesktops -CategoryKey AppTier -CategoryValue Desktop
+.EXAMPLE
+    .\PCv4_ProtectDesktops.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'desktop*' -ClusterName AHV-01 -PolicyName LocalDesktops -CategoryKey AppTier -CategoryValue Desktop -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 #>
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
 param(

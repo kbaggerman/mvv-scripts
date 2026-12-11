@@ -11,6 +11,11 @@
     self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     .\PCv4_VM-Inventory.ps1 -PrismCentral pc -UserName svc -Password $secure -OutputPath .\out
+.EXAMPLE
+    .\PCv4_VM-Inventory.ps1 -PrismCentral pc -UserName svc -Password $secure -OutputPath .\out -SkipCertificateCheck
+
+    Same run against a lab Prism Central with a self-signed certificate.
+    The script accepts any certificate and prints a warning.
 .NOTES
     Author : Kees Baggerman
     Date   : 2 December 2026
