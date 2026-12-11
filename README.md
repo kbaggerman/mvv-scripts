@@ -82,7 +82,7 @@ A few things the Nutanix scripts have in common:
 - **Retries.** A call that returns HTTP 429 or a 5xx error is retried. Calls that change something wait for the v4 task to finish.
 - **Old parameter names.** The scripts that replace the 2016 to 2019 versions still accept `-nxIP`, `-nxUser` and `-nxPassword` as aliases.
 - **Password as string or SecureString.** Use `Read-Host -AsSecureString`. The documentation script takes a `-Credential` object instead.
-- **Certificates.** The scripts accept whatever certificate Prism Central presents. That's handy with a self-signed lab certificate, but they won't warn you about an unexpected one.
+- **Certificates.** The scripts check the certificate Prism Central presents. With a self-signed lab certificate, add `-SkipCertificateCheck`. The script then accepts any certificate and prints a warning. Better: trust the Prism certificate with [GetPrismCertificate_2026.ps1](nutanix/GetPrismCertificate_2026.ps1) and leave the check on.
 - **Accounts.** Use a service account with only the rights the script needs, not the built-in admin account.
 
 ## Older versions

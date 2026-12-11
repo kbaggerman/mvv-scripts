@@ -9,6 +9,9 @@
     VM name wildcard. * and ? are supported, matching the old script's name filter.
 .PARAMETER SubnetName
     Subnet to attach. When a VM's cluster has one subnet of that name, that subnet is used.
+.PARAMETER SkipCertificateCheck
+    Skip TLS certificate validation for Prism Central. Use this only in a lab with a
+    self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     .\PCv4_AddNicToVM.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'app*' -SubnetName VLAN68
 .NOTES
@@ -25,7 +28,8 @@ param(
     [Parameter(Mandatory = $true)][string] $Name,
     [Parameter(Mandatory = $true)][string] $SubnetName,
     [string] $ClusterName,
-    [int] $Port = 9440
+    [int] $Port = 9440,
+    [switch] $SkipCertificateCheck
 )
 $ErrorActionPreference = 'Stop'
 # Embedded Prism Central v4 client. This script does not load another file.
@@ -49,14 +53,20 @@ function Initialize-PCv4 {
         [Parameter(Mandatory = $true)][string] $PrismCentral,
         [Parameter(Mandatory = $true)][string] $UserName,
         [Parameter(Mandatory = $true)][object] $Password,
-        [int] $Port = 9440
+        [int] $Port = 9440,
+        [switch] $SkipCertificateCheck
     )
     $plain = if ($Password -is [securestring]) {
         [System.Net.NetworkCredential]::new('', $Password).Password
     } else {
         [string] $Password
     }
-    if (-not (Get-Command Invoke-WebRequest -ParameterName SkipCertificateCheck -ErrorAction SilentlyContinue)) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $script:PCv4SkipCert = [bool] $SkipCertificateCheck
+    if ($script:PCv4SkipCert) {
+        Write-Warning 'Certificate validation for Prism Central is off (-SkipCertificateCheck).'
+    }
+    if ($script:PCv4SkipCert -and -not (Get-Command Invoke-WebRequest -ParameterName SkipCertificateCheck -ErrorAction SilentlyContinue)) {
         try {
             Add-Type -TypeDefinition @"
 using System.Net;
@@ -67,7 +77,6 @@ public class TrustAllCertsPolicyPCv4 : ICertificatePolicy {
 "@
         } catch { }
         [System.Net.ServicePointManager]::CertificatePolicy = New-Object TrustAllCertsPolicyPCv4
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     }
     $script:PCv4Auth = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${UserName}:${plain}"))
     $script:PCv4Base = "https://${PrismCentral}:${Port}"
@@ -80,10 +89,12 @@ function Get-PCv4Client {
     if ($script:PCv4Http) { return $script:PCv4Http }
     Add-Type -AssemblyName System.Net.Http
     $handler = [System.Net.Http.HttpClientHandler]::new()
-    try {
-        $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
-        if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
-    } catch { }
+    if ($script:PCv4SkipCert) {
+        try {
+            $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
+            if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
+        } catch { }
+    }
     $client = [System.Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(180)
     $script:PCv4Http = $client
@@ -270,7 +281,7 @@ function Get-PCv4Vms {
     if ($Filter) { $path += '?$filter=' + [uri]::EscapeDataString($Filter) }
     return @(Get-PCv4List -Path $path)
 }
-Initialize-PCv4 -PrismCentral $PrismCentral -UserName $UserName -Password $Password -Port $Port
+Initialize-PCv4 -PrismCentral $PrismCentral -UserName $UserName -Password $Password -Port $Port -SkipCertificateCheck:$SkipCertificateCheck
 Initialize-PCv4Apis
 
 $clusters = @(Get-PCv4AhvClusters)

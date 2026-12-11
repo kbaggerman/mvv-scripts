@@ -57,6 +57,9 @@
     VM description.
 .PARAMETER NoPowerOn
     Leave the VM powered off. By default the VM is powered on after create succeeds.
+.PARAMETER SkipCertificateCheck
+    Skip TLS certificate validation for Prism Central. Use this only in a lab with a
+    self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     $secure = Read-Host -AsSecureString
     .\PCv4_Create-VM.ps1 -PrismCentral pc.corp.local -UserName svc-vm -Password $secure `
@@ -145,7 +148,9 @@ param(
     [int] $Port = 9440,
 
     [ValidateRange(30, 3600)]
-    [int] $TaskTimeoutSec = 900
+    [int] $TaskTimeoutSec = 900,
+
+    [switch] $SkipCertificateCheck
 )
 
 $ErrorActionPreference = 'Stop'
@@ -160,8 +165,12 @@ $script:PasswordPlain = if ($Password -is [securestring]) {
     [string] $Password
 }
 
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+if ($SkipCertificateCheck) {
+    Write-Warning 'Certificate validation for Prism Central is off (-SkipCertificateCheck).'
+}
 $script:SkipCertSupported = [bool](Get-Command Invoke-WebRequest -ParameterName SkipCertificateCheck -ErrorAction SilentlyContinue)
-if (-not $script:SkipCertSupported) {
+if ($SkipCertificateCheck -and -not $script:SkipCertSupported) {
     try {
         Add-Type -TypeDefinition @"
 using System.Net;
@@ -174,7 +183,6 @@ public class TrustAllCertsPolicyV4 : ICertificatePolicy {
         # The type is already loaded in this session.
     }
     [System.Net.ServicePointManager]::CertificatePolicy = New-Object TrustAllCertsPolicyV4
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 }
 
 $script:AuthHeader = 'Basic ' + [Convert]::ToBase64String(
@@ -241,12 +249,14 @@ function Get-NutanixHttpClient {
     Add-Type -AssemblyName System.Net.Http
     $handler = [System.Net.Http.HttpClientHandler]::new()
     # Nutanix ETags are not quoted entity-tags. Invoke-WebRequest rejects If-Match
-    # for that shape, so requests go through HttpClient with validation disabled.
-    try {
-        $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
-        if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
-    } catch {
-        # Windows PowerShell uses the certificate policy installed above.
+    # for that shape, so requests go through HttpClient.
+    if ($SkipCertificateCheck) {
+        try {
+            $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
+            if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
+        } catch {
+            # Windows PowerShell uses the certificate policy installed above.
+        }
     }
     $client = [System.Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(180)

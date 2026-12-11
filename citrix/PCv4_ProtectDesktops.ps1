@@ -23,6 +23,9 @@
     Category value applied to the VMs and referenced by the policy.
 .PARAMETER CatalogName
     Citrix broker catalog. The protected VMs are that catalog's HostedMachineName values.
+.PARAMETER SkipCertificateCheck
+    Skip TLS certificate validation for Prism Central. Use this only in a lab with a
+    self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     .\PCv4_ProtectDesktops.ps1 -PrismCentral pc.corp.local -UserName svc -Password $secure -Name 'desktop*' -ClusterName AHV-01 -PolicyName LocalDesktops -CategoryKey AppTier -CategoryValue Desktop
 #>
@@ -39,7 +42,8 @@ param(
     [string] $CatalogName,
     [int] $Retention = 1,
     [int] $RpoSeconds = 3600,
-    [int] $Port = 9440
+    [int] $Port = 9440,
+    [switch] $SkipCertificateCheck
 )
 $ErrorActionPreference = 'Stop'
 
@@ -63,14 +67,20 @@ function Initialize-PCv4 {
         [Parameter(Mandatory = $true)][string] $PrismCentral,
         [Parameter(Mandatory = $true)][string] $UserName,
         [Parameter(Mandatory = $true)][object] $Password,
-        [int] $Port = 9440
+        [int] $Port = 9440,
+        [switch] $SkipCertificateCheck
     )
     $plain = if ($Password -is [securestring]) {
         [System.Net.NetworkCredential]::new('', $Password).Password
     } else {
         [string] $Password
     }
-    if (-not (Get-Command Invoke-WebRequest -ParameterName SkipCertificateCheck -ErrorAction SilentlyContinue)) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $script:PCv4SkipCert = [bool] $SkipCertificateCheck
+    if ($script:PCv4SkipCert) {
+        Write-Warning 'Certificate validation for Prism Central is off (-SkipCertificateCheck).'
+    }
+    if ($script:PCv4SkipCert -and -not (Get-Command Invoke-WebRequest -ParameterName SkipCertificateCheck -ErrorAction SilentlyContinue)) {
         try {
             Add-Type -TypeDefinition @"
 using System.Net;
@@ -81,7 +91,6 @@ public class TrustAllCertsPolicyPCv4 : ICertificatePolicy {
 "@
         } catch { }
         [System.Net.ServicePointManager]::CertificatePolicy = New-Object TrustAllCertsPolicyPCv4
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     }
     $script:PCv4Auth = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${UserName}:${plain}"))
     $script:PCv4Base = "https://${PrismCentral}:${Port}"
@@ -94,10 +103,12 @@ function Get-PCv4Client {
     if ($script:PCv4Http) { return $script:PCv4Http }
     Add-Type -AssemblyName System.Net.Http
     $handler = [System.Net.Http.HttpClientHandler]::new()
-    try {
-        $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
-        if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
-    } catch { }
+    if ($script:PCv4SkipCert) {
+        try {
+            $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
+            if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
+        } catch { }
+    }
     $client = [System.Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(180)
     $script:PCv4Http = $client
@@ -310,7 +321,7 @@ if ($CatalogName) {
     throw 'Pass -Name, or pass -CatalogName when the Citrix broker snap-in is installed.'
 }
 
-Initialize-PCv4 -PrismCentral $PrismCentral -UserName $UserName -Password $Password -Port $Port
+Initialize-PCv4 -PrismCentral $PrismCentral -UserName $UserName -Password $Password -Port $Port -SkipCertificateCheck:$SkipCertificateCheck
 Initialize-PCv4Apis
 $script:PCv4DataPolicies = Resolve-PCv4Version -Label 'datapolicies' -ProbePath '/api/datapolicies/{version}/config/protection-policies?$limit=1'
 $categoryVersion = Resolve-PCv4Version -Label 'categories' -ProbePath '/api/prism/{version}/config/categories?$limit=1'
