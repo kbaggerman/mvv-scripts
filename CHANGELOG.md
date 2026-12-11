@@ -4,6 +4,13 @@ Dates are the lab runs from the blog posts.
 
 ## Unreleased
 
+### Changed: certificate check is on by default
+
+- All twelve Prism Central v4 scripts now check the Prism Central certificate. Before, they accepted any certificate on every run, on Windows PowerShell 5.1 and on PowerShell 7. They also sent the Basic auth header over that connection. Someone who could intercept the traffic could read the credentials.
+- New switch `-SkipCertificateCheck` turns the old behaviour back on for a lab with a self-signed certificate. The script prints a warning when it's set.
+- This breaks existing lab runs against a self-signed certificate. Add `-SkipCertificateCheck`, or trust the certificate with `GetPrismCertificate_2026.ps1`.
+- Tested on PowerShell 7.4 against a local HTTPS server with a self-signed certificate: rejected by default, accepted with the switch. Windows PowerShell 5.1 wasn't run.
+
 - `PCv4_Create-VM.ps1`: the two help examples now call the script by its file name, `PCv4_Create-VM.ps1`, instead of `NTNX-Create-VM-v4.ps1`. Help text only; no code changed.
 
 ### Added (not run in the lab yet)

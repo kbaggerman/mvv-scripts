@@ -108,6 +108,10 @@
 .PARAMETER SkipAlerts
     Do not collect or write alert and warning rows. The health chapter stays in the report.
 
+.PARAMETER SkipCertificateCheck
+    Skip TLS certificate validation for Prism Central. Use this only in a lab with a
+    self-signed certificate. Without it, the script validates the certificate.
+
 .EXAMPLE
     $cred = Get-Credential
     .\PCv4_Documentation.ps1 -PrismCentralIP 10.0.0.1 -Credential $cred
@@ -223,7 +227,10 @@ param(
     [switch]$SkipAlerts,
 
     [Parameter()]
-    [switch]$NoReport
+    [switch]$NoReport,
+
+    [Parameter()]
+    [switch]$SkipCertificateCheck
 )
 
 Set-StrictMode -Version 2
@@ -260,7 +267,7 @@ If (![String]::IsNullOrEmpty($SmtpServer) -and [String]::IsNullOrEmpty($To)) {
 
 $Script:StartTime    = Get-Date
 $Script:ApiBaseV4    = "https://${PrismCentralIP}:${Port}/api"
-$Script:SkipCert     = ($PSEdition -eq 'Core' -or $PSVersionTable.PSVersion.Major -ge 6)
+$Script:SkipCert     = ($SkipCertificateCheck.IsPresent -and ($PSEdition -eq 'Core' -or $PSVersionTable.PSVersion.Major -ge 6))
 $Script:ActiveCred   = $Credential
 $Script:MaxRetries   = $MaxRetries
 $Script:SkipAlerts   = $SkipAlerts.IsPresent
@@ -1430,7 +1437,11 @@ Function SendEmail {
 
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
 
-If ($PSVersionTable.PSVersion.Major -lt 6) {
+If ($SkipCertificateCheck) {
+    Write-Warning 'Certificate validation for Prism Central is off (-SkipCertificateCheck).'
+}
+
+If ($SkipCertificateCheck -and $PSVersionTable.PSVersion.Major -lt 6) {
     if (-not ([System.Management.Automation.PSTypeName]'NtnxTrustAll').Type) {
         Add-Type -TypeDefinition @"
 using System.Net; using System.Security.Cryptography.X509Certificates;

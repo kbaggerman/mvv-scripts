@@ -22,6 +22,9 @@
     Pass -PrismCentral to write an AHV idle report from the v4 VM list. A VM is idle when it is
     powered off, or when guest tools report a last boot older than -IdleDays.
     The Citrix path runs only in Windows PowerShell 5.1 because it uses the Citrix snap-in.
+.PARAMETER SkipCertificateCheck
+    Skip TLS certificate validation for Prism Central. Use this only in a lab with a
+    self-signed certificate. Without it, the script validates the certificate.
 .EXAMPLE
     .\PCv4_DesktopUtilization.ps1 -DDC ddc.corp.local -From xd-admin@corp.com -Bcc ops@corp.com -WhatIf
 .EXAMPLE
@@ -50,7 +53,8 @@ param(
     [ValidateRange(1, 365)][int] $GraceDays = 3,
     [switch] $RemoveMachines,
     [string] $OutputPath = (Join-Path $env:TEMP 'PCv4-DesktopUtilization'),
-    [int] $Port = 9440
+    [int] $Port = 9440,
+    [switch] $SkipCertificateCheck
 )
 $ErrorActionPreference = 'Stop'
 if (-not $PrismCentral -and -not $DDC) { throw 'Pass -PrismCentral, -DDC, or both.' }
@@ -75,14 +79,20 @@ function Initialize-PCv4 {
         [Parameter(Mandatory = $true)][string] $PrismCentral,
         [Parameter(Mandatory = $true)][string] $UserName,
         [Parameter(Mandatory = $true)][object] $Password,
-        [int] $Port = 9440
+        [int] $Port = 9440,
+        [switch] $SkipCertificateCheck
     )
     $plain = if ($Password -is [securestring]) {
         [System.Net.NetworkCredential]::new('', $Password).Password
     } else {
         [string] $Password
     }
-    if (-not (Get-Command Invoke-WebRequest -ParameterName SkipCertificateCheck -ErrorAction SilentlyContinue)) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $script:PCv4SkipCert = [bool] $SkipCertificateCheck
+    if ($script:PCv4SkipCert) {
+        Write-Warning 'Certificate validation for Prism Central is off (-SkipCertificateCheck).'
+    }
+    if ($script:PCv4SkipCert -and -not (Get-Command Invoke-WebRequest -ParameterName SkipCertificateCheck -ErrorAction SilentlyContinue)) {
         try {
             Add-Type -TypeDefinition @"
 using System.Net;
@@ -93,7 +103,6 @@ public class TrustAllCertsPolicyPCv4 : ICertificatePolicy {
 "@
         } catch { }
         [System.Net.ServicePointManager]::CertificatePolicy = New-Object TrustAllCertsPolicyPCv4
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     }
     $script:PCv4Auth = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${UserName}:${plain}"))
     $script:PCv4Base = "https://${PrismCentral}:${Port}"
@@ -106,10 +115,12 @@ function Get-PCv4Client {
     if ($script:PCv4Http) { return $script:PCv4Http }
     Add-Type -AssemblyName System.Net.Http
     $handler = [System.Net.Http.HttpClientHandler]::new()
-    try {
-        $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
-        if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
-    } catch { }
+    if ($script:PCv4SkipCert) {
+        try {
+            $acceptAny = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator
+            if ($acceptAny) { $handler.ServerCertificateCustomValidationCallback = $acceptAny }
+        } catch { }
+    }
     $client = [System.Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(180)
     $script:PCv4Http = $client
@@ -462,7 +473,7 @@ if ($DDC) {
 $ahvResult = $null
 if ($PrismCentral) {
     if (-not $UserName -or $null -eq $Password) { throw 'Pass -UserName and -Password with -PrismCentral.' }
-    Initialize-PCv4 -PrismCentral $PrismCentral -UserName $UserName -Password $Password -Port $Port
+    Initialize-PCv4 -PrismCentral $PrismCentral -UserName $UserName -Password $Password -Port $Port -SkipCertificateCheck:$SkipCertificateCheck
     Initialize-PCv4Apis
     $clusterById = @{}
     foreach ($cluster in @(Get-PCv4Clusters)) { if ($cluster.extId) { $clusterById[[string] $cluster.extId] = $cluster.name } }
