@@ -6,10 +6,6 @@ Dates are the lab runs from the blog posts.
 
 - `PCv4_Create-VM.ps1`: the two help examples now call the script by its file name, `PCv4_Create-VM.ps1`, instead of `NTNX-Create-VM-v4.ps1`. Help text only; no code changed.
 
-### Added (not run in the lab yet)
-
-- `windows/Measure-LogonStorm.ps1`: new, for the logon storm post. Samples the `SMB Client Shares` counters on one or more session hosts and reports steady-state and peak IOPS at the profile share, the peak-to-steady ratio next to Microsoft's sample of 3.75x, I/O size, MiB/s, metadata requests and latency. Reads the raw CIM classes, so the counter names aren't localized. `-Analyze` and the rate formulas were tested on generated data, also with Dutch regional settings. Collection hasn't run on Windows yet, so the CIM class and property names are unverified; the script checks them first and lists what it found if one is missing.
-
 ### Added (lab runs 7 Dec 2026)
 
 - `citrix/PCv4_PvsOnAhv.ps1`: replaces the 2015 and 2019 PVS on AHV scripts. Names clones from a prefix such as `pvs-###`, reads each clone's MAC and passes it to `New-PvsDevice`. Cloning and MAC read tested; the Citrix Provisioning snap-in wasn't available, so registration was printed, not run.
