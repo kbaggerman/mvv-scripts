@@ -16,6 +16,7 @@ Dates are the lab runs from the blog posts.
 ### Added (test runs 12 Dec 2026)
 
 - `cloud/Get-SessionSilicon.ps1` 0.9.3: records the CPU and GPU a Windows session landed on and summarises the spread per VM size. New script, written for the Cloud Desktop Lottery posts. Tested on Windows 11 on Nutanix AHV, on 20 GitHub-hosted Windows Server 2022 and 2025 runners on Azure, and on 8 Windows Server 2025 instances on Amazon EC2 through Systems Manager Run Command, on Windows PowerShell 5.1 and PowerShell 7. Not yet run on an AVD session host or a Windows 365 Cloud PC.
+- `cloud/Measure-SessionSilicon.ps1` 0.1.0: a short CPU benchmark (Deflate, sort and, when 7-Zip is installed, the 7-Zip benchmark) that reports medians per VM size and CPU, so the draws from Get-SessionSilicon.ps1 can be compared on speed. New script, written for the same post. Tested on 20 GitHub-hosted Windows runners on Azure and on 51 fresh Windows Server 2022 VMs on Azure (D4s_v5, D4s_v6, E4s_v5, D4as_v5 and D4as_v6) through Run Command, on Windows PowerShell 5.1. Summarize mode tested on PowerShell 7 on Linux. Not yet run on an AVD session host or a Windows 365 Cloud PC.
 
 ### Added (lab runs 7 Dec 2026)
 
