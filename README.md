@@ -34,6 +34,12 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | [PCv4_ProtectDesktops.ps1](citrix/PCv4_ProtectDesktops.ps1) | Tags VMs, by name or from a Citrix catalog, with a category and attaches a local protection policy | Caveat: the Citrix catalog path hasn't run in my lab | [Protecting your Citrix desktops](https://blog.myvirtualvision.com/2017/08/04/protecting-desktops-using-powershell/) |
 | [Get-vCenterCertificate_2026.ps1](citrix/Get-vCenterCertificate_2026.ps1) | Trusts the vCenter certificate on a Citrix Delivery Controller, by name when it resolves | Caveat: tested against Prism Central, not a vCenter | [vCenter SSL certificate and XenDesktop](https://blog.myvirtualvision.com/2015/02/17/vcenter-ssl-certificate-and-xendesktop-posh-script/) |
 
+### Cloud desktops
+
+| Script | What it does | Status | Blog post |
+| --- | --- | --- | --- |
+| [Get-SessionSilicon.ps1](cloud/Get-SessionSilicon.ps1) | Records the CPU and GPU a Windows session landed on, then shows the spread per VM size across a host pool | Current, Dec 2026 | Read your ticket (coming soon) |
+
 ### Windows
 
 | Script | What it does | Status | Blog post |
@@ -59,6 +65,7 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | PCv4_ProtectDesktops.ps1 | 5.1 for `-CatalogName` | Citrix broker snap-in, only with `-CatalogName` |
 | GetPrismCertificate_2026.ps1, Get-vCenterCertificate_2026.ps1 | 5.1 or 7 | An elevated session for the default LocalMachine store or a hosts-file edit. They don't use the v4 API |
 | SysprepGuest_2026.ps1, New-PrintersFromCsv_2026.ps1 | 5.1 or 7 | Run elevated. The printer script needs the PrintManagement module |
+| Get-SessionSilicon.ps1 | 5.1 or 7. `-Summarize` also runs on PowerShell 7 for macOS and Linux | `nvidia-smi`, optional, for GPU frame buffer size |
 | Other Windows scripts | 5.1 or 7 | Nothing else |
 
 ## How to run

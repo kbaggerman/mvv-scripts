@@ -13,6 +13,10 @@ Dates are the lab runs from the blog posts.
 
 - `PCv4_Create-VM.ps1`: the two help examples now call the script by its file name, `PCv4_Create-VM.ps1`, instead of `NTNX-Create-VM-v4.ps1`. Help text only; no code changed.
 
+### Added (test runs 12 Dec 2026)
+
+- `cloud/Get-SessionSilicon.ps1` 0.9.3: records the CPU and GPU a Windows session landed on and summarises the spread per VM size. New script, written for the Cloud Desktop Lottery posts. Tested on Windows 11 on Nutanix AHV, on 20 GitHub-hosted Windows Server 2022 and 2025 runners on Azure, and on 8 Windows Server 2025 instances on Amazon EC2 through Systems Manager Run Command, on Windows PowerShell 5.1 and PowerShell 7. Not yet run on an AVD session host or a Windows 365 Cloud PC.
+
 ### Added (lab runs 7 Dec 2026)
 
 - `citrix/PCv4_PvsOnAhv.ps1`: replaces the 2015 and 2019 PVS on AHV scripts. Names clones from a prefix such as `pvs-###`, reads each clone's MAC and passes it to `New-PvsDevice`. Cloning and MAC read tested; the Citrix Provisioning snap-in wasn't available, so registration was printed, not run.
