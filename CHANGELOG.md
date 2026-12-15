@@ -13,6 +13,10 @@ Dates are the lab runs from the blog posts.
 
 - `PCv4_Create-VM.ps1`: the two help examples now call the script by its file name, `PCv4_Create-VM.ps1`, instead of `NTNX-Create-VM-v4.ps1`. Help text only; no code changed.
 
+### Added (test runs 15 Dec 2026)
+
+- `cloud/Measure-LogonStorm.ps1` 1.0: samples host CPU and the SMB Client Shares counters for the profile share during a sign-in window, then compares a peak window (95th percentile) with a steady window (median) and reports the ratio. Share IOPS are summed across hosts and latency is weighted by IOPS. New script, written for the logon storm field note. Tested on GitHub-hosted Windows Server runners on Windows PowerShell 5.1 and PowerShell 7 (Collect against a local SMB share, CSV append, two `-ComputerName` entries, date and time-of-day windows) and Analyze on PowerShell 7 on Linux; Analyze maths checked against a synthetic CSV with known answers. Windows doesn't count SMB traffic to its own shares, so real share IOPS and latency haven't been measured yet; not yet run on an AVD session host or against Azure Files.
+
 ### Added (test runs 12 Dec 2026)
 
 - `cloud/Get-SessionSilicon.ps1` 0.9.3: records the CPU and GPU a Windows session landed on and summarises the spread per VM size. New script, written for the Cloud Desktop Lottery posts. Tested on Windows 11 on Nutanix AHV, on 20 GitHub-hosted Windows Server 2022 and 2025 runners on Azure, and on 8 Windows Server 2025 instances on Amazon EC2 through Systems Manager Run Command, on Windows PowerShell 5.1 and PowerShell 7. Not yet run on an AVD session host or a Windows 365 Cloud PC.
