@@ -40,6 +40,7 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | --- | --- | --- | --- |
 | [Get-SessionSilicon.ps1](cloud/Get-SessionSilicon.ps1) | Records the CPU and GPU a Windows session landed on, then shows the spread per VM size across a host pool | Current, Dec 2026 | Read your ticket (coming soon) |
 | [Measure-SessionSilicon.ps1](cloud/Measure-SessionSilicon.ps1) | Runs a short CPU benchmark inside a session, so CPU draws can be compared on speed as well as on name; summarises per VM size and CPU | Current, Dec 2026 | Read your ticket (coming soon) |
+| [Measure-LogonStorm.ps1](cloud/Measure-LogonStorm.ps1) | Samples host CPU and profile share IOPS and latency across a sign-in window, then reports your own peak-to-steady ratio | Caveat: tested on GitHub-hosted runners; real share IOPS not yet measured on session hosts | Measure your own logon storm (coming soon) |
 
 ### Windows
 
@@ -68,6 +69,7 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | SysprepGuest_2026.ps1, New-PrintersFromCsv_2026.ps1 | 5.1 or 7 | Run elevated. The printer script needs the PrintManagement module |
 | Get-SessionSilicon.ps1 | 5.1 or 7. `-Summarize` also runs on PowerShell 7 for macOS and Linux | `nvidia-smi`, optional, for GPU frame buffer size |
 | Measure-SessionSilicon.ps1 | 5.1 or 7. `-Summarize` also runs on PowerShell 7 for macOS and Linux | 7-Zip, optional, for the 7-Zip tests. It keeps a core busy for one to three minutes, so don't run it on hosts with users on them |
+| Measure-LogonStorm.ps1 | 5.1 or 7. `-Analyze` also runs on PowerShell 7 for macOS and Linux | English counter names for Collect, and the access `Get-Counter -ComputerName` needs on each session host |
 | Other Windows scripts | 5.1 or 7 | Nothing else |
 
 ## How to run
