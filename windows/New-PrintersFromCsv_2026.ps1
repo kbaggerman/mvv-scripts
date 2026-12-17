@@ -3,7 +3,7 @@
     Exports local printers, or creates printers from a CSV when asked.
 .DESCRIPTION
     Replaces the January 2013 RES Automation Manager printer migration.
-    RES Automation Manager is no longer a product. Export uses Get-Printer.
+    RES Automation Manager is now called Ivanti Automation. Export uses Get-Printer.
     Create uses Add-PrinterPort and Add-Printer from PrintManagement.
     The CSV columns are Printserver, Driver, IPAddress, Portname, Sharename, Location, Comment, Printername.
     -Create is the write. -WhatIf does not add a port or a printer.
@@ -79,13 +79,19 @@ foreach ($row in $rows) {
         [pscustomobject]@{ Printer = $name; Port = $port; Driver = $driver; Action = 'WhatIf' }
         continue
     }
-    if (-not (Get-PrinterPort -ComputerName $ComputerName -Name $port -ErrorAction SilentlyContinue)) {
-        if (-not $address) { throw "Port $port does not exist and the row has no IPAddress." }
-        Add-PrinterPort -ComputerName $ComputerName -Name $port -PrinterHostAddress $address
+    try {
+        if (-not (Get-PrinterPort -ComputerName $ComputerName -Name $port -ErrorAction SilentlyContinue)) {
+            if (-not $address) { throw "Port $port does not exist and the row has no IPAddress." }
+            Add-PrinterPort -ComputerName $ComputerName -Name $port -PrinterHostAddress $address -ErrorAction Stop
+        }
+        Add-Printer -ComputerName $ComputerName -Name $name -DriverName $driver -PortName $port -Comment ([string] $row.Comment) -Location ([string] $row.Location) -ErrorAction Stop
+        if ($row.Sharename) { Set-Printer -ComputerName $ComputerName -Name $name -Shared $true -ShareName ([string] $row.Sharename) -ErrorAction Stop }
+        Write-JobLog "Created $name"
+        [void] $already.Add($name)
+        [pscustomobject]@{ Printer = $name; Port = $port; Driver = $driver; Action = 'Created' }
     }
-    Add-Printer -ComputerName $ComputerName -Name $name -DriverName $driver -PortName $port -Comment ([string] $row.Comment) -Location ([string] $row.Location)
-    if ($row.Sharename) { Set-Printer -ComputerName $ComputerName -Name $name -Shared $true -ShareName ([string] $row.Sharename) }
-    Write-JobLog "Created $name"
-    [void] $already.Add($name)
-    [pscustomobject]@{ Printer = $name; Port = $port; Driver = $driver; Action = 'Created' }
+    catch {
+        Write-Warning "$name failed: $($_.Exception.Message)"
+        [pscustomobject]@{ Printer = $name; Port = $port; Driver = $driver; Action = 'Failed' }
+    }
 }
