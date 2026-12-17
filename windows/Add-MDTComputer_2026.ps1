@@ -4,7 +4,7 @@
 .DESCRIPTION
     Replaces the February 2011 script that used get-wmiobject, wmic, and RES Automation Manager
     to call New-MDTComputer from MDTDB.psm1.
-    RES Automation Manager is gone. The MDT database write still needs that module and a SQL database.
+    RES Automation Manager is now Ivanti Automation. The MDT database write still needs that module and a SQL database.
     Without -SqlServer the script returns the MAC address, serial number, and host name and does not write.
 .PARAMETER SqlServer
     SQL Server that hosts the MDT database. Omit it to collect identity only.
@@ -56,6 +56,12 @@ if (-not $PSCmdlet.ShouldProcess($hostName, "Register in MDT database $Database 
 
 Import-Module -Name $ModulePath
 Connect-MDTDatabase -SqlServer $SqlServer -Database $Database
+$existing = @(Get-MDTComputer -MacAddress $mac -SerialNumber $serial)
+if ($existing.Count -gt 0) {
+    Write-JobLog "$hostName is already in $Database. Nothing was added."
+    [pscustomobject]@{ Computer = $hostName; MacAddress = $mac; SerialNumber = $serial; Database = $Database; Action = 'AlreadyRegistered' }
+    return
+}
 New-MDTComputer -MacAddress $mac -SerialNumber $serial -Settings @{
     OSInstall       = 'YES'
     OSDComputerName = $hostName
