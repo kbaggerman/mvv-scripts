@@ -1,0 +1,40 @@
+name: CD-ROM script runner test (temporary)
+
+on:
+  push:
+    branches: [fix/cdrom-precheck-restore-check]
+
+permissions:
+  contents: read
+
+jobs:
+  isos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build two small ISO images
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq genisoimage
+          for n in 1 2; do mkdir -p cd$n && echo "test disc $n" > cd$n/readme.txt && genisoimage -quiet -V CDTEST$n -J -r -o cd$n.iso cd$n; done
+          ls -l *.iso
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isos
+          path: '*.iso'
+
+  test:
+    needs: isos
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+        shell: [pwsh, powershell]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: isos
+          path: ${{ runner.temp }}/isos
+      - name: Run the five cases
+        shell: ${{ matrix.shell }}
+        run: ./.github/cdrom-test/Test-CdromRunner.ps1
