@@ -20,7 +20,7 @@ Dates are the lab runs from the blog posts.
 - The result rows have four more columns: `Address`, `ExistingPort`, `ExistingDriver` and `ExistingAddress`. PowerShell shows eight columns as a list; pipe to `Format-Table` or `Export-Csv` for a table.
 - A port the script added is removed again when its printer can't be created. A port that was there before the run is never removed.
 - Printer and port names are matched without regard to case. Both checks run before the `-WhatIf` gate, so a dry run reports them.
-- Tested on PowerShell 7.4 on Linux against mock `PrintManagement` functions: match, port, driver and address mismatch, port mismatch, create, two failure paths, port cleanup, a duplicate row, `-WhatIf` and an export fed back into `-Create`. Not yet run on Windows, on Windows PowerShell 5.1 or against a real print spooler.
+- Tested on PowerShell 7.4 on Linux against mock `PrintManagement` functions: match, port, driver and address mismatch, port mismatch, create, two failure paths, port cleanup, a duplicate row, `-WhatIf` and an export fed back into `-Create`. Also run on Windows 11 with Windows PowerShell 5.1 on 21 Dec 2026. First a `-WhatIf` pass over the local printers: an export fed back in was `Skipped`, a changed port and a changed driver were `Mismatch`, and a new printer on an existing port with another address was `PortMismatch`. Then elevated, for real: a test printer created on a new TCP/IP port, a rerun (`Skipped`), a different address in the CSV (`Mismatch`), a second printer on that port with another address (`PortMismatch`) and a row with a missing driver (`Failed`, its new port removed again). The test printer and port were removed afterwards. Not yet run against a remote print server.
 
 ### Added (test runs 15 Dec 2026)
 
