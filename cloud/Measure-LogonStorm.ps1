@@ -123,7 +123,7 @@ function ConvertTo-Row {
         Computer = $computer
         Metric   = $metric
         Instance = $instance
-        Value    = [math]::Round([double]$Sample.CookedValue, 6)
+        Value    = [math]::Round([double]$Sample.CookedValue, 6).ToString($Invariant)
     }
 }
 
