@@ -13,6 +13,15 @@ Dates are the lab runs from the blog posts.
 
 - `PCv4_Create-VM.ps1`: the two help examples now call the script by its file name, `PCv4_Create-VM.ps1`, instead of `NTNX-Create-VM-v4.ps1`. Help text only; no code changed.
 
+### Changed (test runs 21 Dec 2026)
+
+- `windows/New-PrintersFromCsv_2026.ps1`: `-Create` now compares an existing printer with the CSV row. Same port, driver and address is `Skipped`. A different port, driver or address is `Mismatch`, with a warning that names the difference. The printer is not changed. Before, any printer with a matching name was reported as `Skipped`, and the row showed the port from the CSV, not the one on the print server.
+- A new printer is not created when its port name already exists with a different address. The row is `PortMismatch`. Before, the printer was created on the existing port.
+- The result rows have four more columns: `Address`, `ExistingPort`, `ExistingDriver` and `ExistingAddress`. PowerShell shows eight columns as a list; pipe to `Format-Table` or `Export-Csv` for a table.
+- A port the script added is removed again when its printer can't be created. A port that was there before the run is never removed.
+- Printer and port names are matched without regard to case. Both checks run before the `-WhatIf` gate, so a dry run reports them.
+- Tested on PowerShell 7.4 on Linux against mock `PrintManagement` functions: match, port, driver and address mismatch, port mismatch, create, two failure paths, port cleanup, a duplicate row, `-WhatIf` and an export fed back into `-Create`. Not yet run on Windows, on Windows PowerShell 5.1 or against a real print spooler.
+
 ### Added (test runs 15 Dec 2026)
 
 - `cloud/Measure-LogonStorm.ps1` 1.0: samples host CPU and the SMB Client Shares counters for the profile share during a sign-in window, then compares a peak window (95th percentile) with a steady window (median) and reports the ratio. Share IOPS are summed across hosts and latency is weighted by IOPS. New script, written for the logon storm field note. Tested on GitHub-hosted Windows Server runners on Windows PowerShell 5.1 and PowerShell 7 (Collect against a local SMB share, CSV append, two `-ComputerName` entries, date and time-of-day windows) and Analyze on PowerShell 7 on Linux; Analyze maths checked against a synthetic CSV with known answers. Windows doesn't count SMB traffic to its own shares, so real share IOPS and latency haven't been measured yet; not yet run on an AVD session host or against Azure Files.
