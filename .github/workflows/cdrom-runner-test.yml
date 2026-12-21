@@ -35,6 +35,11 @@ jobs:
         with:
           name: isos
           path: ${{ runner.temp }}/isos
-      - name: Run the five cases
-        shell: ${{ matrix.shell }}
+      - name: Run the five cases (PowerShell 7)
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
+        run: ./.github/cdrom-test/Test-CdromRunner.ps1
+      - name: Run the five cases (Windows PowerShell 5.1)
+        if: matrix.shell == 'powershell'
+        shell: powershell
         run: ./.github/cdrom-test/Test-CdromRunner.ps1
