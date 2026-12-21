@@ -27,6 +27,9 @@ $target = ($DriveLetter.Trim().TrimEnd(':')).ToUpperInvariant() + ':'
 $drives = @(Get-CimInstance -ClassName Win32_CDROMDrive | Where-Object { $_.Drive })
 if ($drives.Count -eq 0) { throw 'No CD-ROM drive has a letter.' }
 Write-JobLog "CD-ROM drives: $($drives.Drive -join ', ')"
+$moving = @($drives | Where-Object { [string] $_.Drive -ne $target })
+if ($moving.Count -gt 1) { throw "More than one CD-ROM drive to move: $($moving.Drive -join ', '). Nothing was changed." }
+if ($moving.Count -eq 1 -and (Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID = '$target'")) { throw "$target is already in use. Nothing was changed." }
 
 foreach ($drive in $drives) {
     $current = [string] $drive.Drive
@@ -47,6 +50,7 @@ foreach ($drive in $drives) {
     & mountvol.exe $target $volume
     if ($LASTEXITCODE -ne 0) {
         & mountvol.exe $current $volume | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Could not assign $target and could not restore $current. The volume id is $volume" }
         throw "Could not assign $target. Restored $current."
     }
     Write-JobLog "Moved $($drive.Name) from $current to $target"
