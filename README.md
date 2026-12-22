@@ -40,7 +40,7 @@ Status: **Current** means I ran it against my lab in the month shown. **Caveat**
 | --- | --- | --- | --- |
 | [Get-SessionSilicon.ps1](cloud/Get-SessionSilicon.ps1) | Records the CPU and GPU a Windows session landed on, then shows the spread per VM size across a host pool | Current, Dec 2026 | Read your ticket (coming soon) |
 | [Measure-SessionSilicon.ps1](cloud/Measure-SessionSilicon.ps1) | Runs a short CPU benchmark inside a session, so CPU draws can be compared on speed as well as on name; summarises per VM size and CPU | Current, Dec 2026 | Read your ticket (coming soon) |
-| [Measure-LogonStorm.ps1](cloud/Measure-LogonStorm.ps1) | Samples host CPU and profile share IOPS and latency across a sign-in window, then reports your own peak-to-steady ratio | Caveat: tested on GitHub-hosted runners; real share IOPS not yet measured on session hosts | Measure your own logon storm (coming soon) |
+| [Measure-LogonStorm.ps1](cloud/Measure-LogonStorm.ps1) | Samples host CPU and profile share IOPS and latency across a sign-in window, then reports your own peak-to-steady ratio | Caveat: tested on GitHub-hosted runners; real share IOPS not yet measured on session hosts | [Measure your own logon storm](https://blog.myvirtualvision.com/2026/12/22/measure-your-own-logon-storm-powershell/) |
 
 ### Windows
 
